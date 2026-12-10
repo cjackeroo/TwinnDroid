@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TwinnDroid"
+rootProject.name = "TwinSpace"
 include(":app")

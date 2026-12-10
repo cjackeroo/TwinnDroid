@@ -13,7 +13,7 @@
 
 
     <application
-        android:name="com.twinndroid.lab.engine.App"
+        android:name="com.cjackeroo.twinspace.lab.engine.App"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -34,11 +34,11 @@
         </service>
         <!-- Bound by every other Lab process so the engine shares their priority and isn't frozen. -->
         <service
-            android:name="com.twinndroid.lab.engine.EngineKeepAlive"
+            android:name="com.cjackeroo.twinspace.lab.engine.EngineKeepAlive"
             android:exported="false"
             android:process="@string/black_box_service_name" />
         <activity
-            android:name="com.twinndroid.lab.ui.LabActivity"
+            android:name="com.cjackeroo.twinspace.lab.ui.LabActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
@@ -49,13 +49,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
-                <action android:name="com.twinndroid.lab.action.ADD_APP" />
+                <action android:name="com.cjackeroo.twinspace.lab.action.ADD_APP" />
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
         <activity
-            android:name="com.twinndroid.lab.ShortcutActivity"
+            android:name="com.cjackeroo.twinspace.lab.ShortcutActivity"
             android:excludeFromRecents="true"
             android:exported="true"
             android:noHistory="true"

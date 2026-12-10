@@ -7,18 +7,18 @@
 -dontwarn javax.naming.**
 
 # Shizuku user service is instantiated by class name in another process.
--keep class com.twinndroid.install.ShellService { *; }
--keep class com.twinndroid.install.IShellService** { *; }
+-keep class com.cjackeroo.twinspace.install.ShellService { *; }
+-keep class com.cjackeroo.twinspace.install.IShellService** { *; }
 -keep class rikka.shizuku.** { *; }
 
 # kotlinx.serialization
 -keepattributes *Annotation*, InnerClasses
--keepclassmembers @kotlinx.serialization.Serializable class com.twinndroid.** {
+-keepclassmembers @kotlinx.serialization.Serializable class com.cjackeroo.twinspace.** {
     *** Companion;
     *** serializer(...);
     <fields>;
 }
--keep,includedescriptorclasses class com.twinndroid.**$$serializer { *; }
+-keep,includedescriptorclasses class com.cjackeroo.twinspace.**$$serializer { *; }
 
 # Launcher aliases reference MainActivity by name.
--keep class com.twinndroid.MainActivity
+-keep class com.cjackeroo.twinspace.MainActivity

@@ -23,7 +23,7 @@ It's a convenience for compatibility, not isolation. Don't put banking apps, pas
 
 ## What's different from NewBlackbox
 
-- Renamed to `com.twinndroid.lab`, and signed with its own key, never TwinnDroid's, so nothing inside Lab can talk to TwinnDroid's sandbox.
+- Renamed to `com.cjackeroo.twinspace.lab`, and signed with its own key, never TwinnDroid's, so nothing inside Lab can talk to TwinnDroid's sandbox.
 - No crash log uploads and no logcat dump to your Downloads folder. NewBlackbox sends logs and device info to a third-party server when an app crashes.
 - No VPN, no fake location, no Xposed module screens, and no settings that hide root or let screenshots through on screens apps keep private.
 - NewBlackbox's old screens are gone. Lab has its own, in TwinnDroid's look.
@@ -41,7 +41,7 @@ Lab is its own Gradle project and isn't part of TwinnDroid's build.
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-- Release builds are signed with Lab's own key, which isn't in the repo. Put the keystore at `~/.twinndroid-signing/lab-release.jks` and next to it a `lab-keystore.properties` with these keys:
+- Release builds are signed with Lab's own key, which isn't in the repo. Put the keystore at `~/.twinspace-signing/lab-release.jks` and next to it a `lab-keystore.properties` with these keys:
 
 ```
 storeFile=...

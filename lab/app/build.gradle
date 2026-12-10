@@ -7,7 +7,7 @@ plugins {
 }
 
 // Lab's own release key lives outside the repo. Debug builds and unit tests don't need it.
-def labKeystoreFile = new File(System.getProperty("user.home") + "/.twinndroid-signing/lab-keystore.properties")
+def labKeystoreFile = new File(System.getProperty("user.home") + "/.twinspace-signing/lab-keystore.properties")
 def labKeystoreProps = new Properties()
 if (labKeystoreFile.exists()) {
     labKeystoreFile.withInputStream { labKeystoreProps.load(it) }
@@ -23,7 +23,7 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
     ndkVersion = "29.0.13846066"
     defaultConfig {
-        applicationId "com.twinndroid.lab"
+        applicationId "com.cjackeroo.twinspace.lab"
         minSdk rootProject.ext.minSdk
         targetSdk rootProject.ext.targetSdkVersion
         versionCode rootProject.ext.versionCode

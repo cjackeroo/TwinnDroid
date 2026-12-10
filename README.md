@@ -8,7 +8,7 @@
 
 No root, no virtual space. Every copy is a real app, kept apart by Android itself.
 
-<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/starlightjulie/TwinnDroid?style=for-the-badge&logo=android&logoColor=white&label=Download&color=7C4DFF" alt="Download the latest release"></a>
+<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/cjackeroo/TwinnDroid?style=for-the-badge&logo=android&logoColor=white&label=Download&color=7C4DFF" alt="Download the latest release"></a>
 <a href="https://ko-fi.com/vvanadium"><img src="https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support TwinnDroid on Ko-fi"></a>
 <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Changelog-What%27s%20new-1C2E5C?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Changelog"></a>
 <a href="../../issues/new/choose"><img src="https://img.shields.io/badge/Report-an%20issue-1C2E5C?style=for-the-badge&logo=github&logoColor=white" alt="Report an issue"></a>
@@ -16,7 +16,7 @@ No root, no virtual space. Every copy is a real app, kept apart by Android itsel
 <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0 or newer">
 <img src="https://img.shields.io/badge/root-not%20needed-1C2E5C" alt="No root needed">
 <img src="https://img.shields.io/badge/languages-23-1C2E5C" alt="23 languages">
-<a href="../../releases"><img src="https://img.shields.io/github/downloads/starlightjulie/TwinnDroid/total?color=1C2E5C" alt="Total downloads"></a>
+<a href="../../releases"><img src="https://img.shields.io/github/downloads/cjackeroo/TwinnDroid/total?color=1C2E5C" alt="Total downloads"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-1C2E5C" alt="GPLv3 licence"></a>
 
 <br><br>
@@ -341,7 +341,7 @@ You'll need JDK 17+ and the Android SDK (platform 36, build-tools 36.0.0).
 # → app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Release builds (R8-minified) are signed with your own key. Put a `keystore.properties` in the project root or in `~/.twinndroid-signing/` (and don't commit it):
+Release builds (R8-minified) are signed with your own key. Put a `keystore.properties` in the project root or in `~/.twinspace-signing/` (and don't commit it):
 
 ```properties
 storeFile=/path/to/release.jks
@@ -350,7 +350,7 @@ keyAlias=...
 keyPassword=...
 ```
 
-Or set `TWINN_KEYSTORE_FILE`, `TWINN_KEYSTORE_PASSWORD`, `TWINN_KEY_ALIAS` and `TWINN_KEY_PASSWORD`. Without a key, release builds fall back to the debug key.
+Or set `TWINSPACE_KEYSTORE_FILE`, `TWINSPACE_KEYSTORE_PASSWORD`, `TWINSPACE_KEY_ALIAS` and `TWINSPACE_KEY_PASSWORD`. Without a key, release builds fall back to the debug key.
 
 ```bash
 ./gradlew assembleRelease
@@ -359,7 +359,7 @@ Or set `TWINN_KEYSTORE_FILE`, `TWINN_KEYSTORE_PASSWORD`, `TWINN_KEY_ALIAS` and `
 To test the clone engine on your PC against any APK set (output goes to `app/build/clone-test/`):
 
 ```bash
-TWINN_TEST_APKS=base.apk,split_config.arm64_v8a.apk ./gradlew :app:testDebugUnitTest
+TWINSPACE_TEST_APKS=base.apk,split_config.arm64_v8a.apk ./gradlew :app:testDebugUnitTest
 ```
 
 Where things live:
