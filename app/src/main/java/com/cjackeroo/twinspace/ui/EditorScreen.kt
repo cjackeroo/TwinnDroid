@@ -258,9 +258,9 @@ fun EditorScreen(vm: MainViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
                         contentAlignment = Alignment.Center,
-                    ) { state.preview?.let { Image(it, null, Modifier.size(44.dp)) } }
+                    ) { state.preview?.let { Image(it, null, Modifier.size(36.dp)) } }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(

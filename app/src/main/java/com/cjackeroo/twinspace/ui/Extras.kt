@@ -62,11 +62,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.cjackeroo.twinspace.data.ApkSpecs
 import com.cjackeroo.twinspace.data.OfficialBuild
-import com.cjackeroo.twinspace.data.Settings
-import com.cjackeroo.twinspace.data.UpdateDownloader
-import com.cjackeroo.twinspace.data.VerifyResult
 import com.cjackeroo.twinspace.install.InstallResult
 import com.cjackeroo.twinspace.install.SessionInstaller
 import kotlinx.coroutines.CancellationException
@@ -82,51 +78,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.cjackeroo.twinspace.BuildConfig
 import com.cjackeroo.twinspace.R
-import com.cjackeroo.twinspace.data.AppUpdate
 import com.cjackeroo.twinspace.data.Languages
-import com.cjackeroo.twinspace.data.UpdateChecker
 
 const val LICENSE_URL = "https://github.com/cjackeroo/TwinSpace/blob/main/ADDITIONAL-TERMS.md"
 
 fun Context.openUrl(url: String) {
     runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-}
-
-/** Startup pop-up when GitHub has a newer release. A thin wrapper over [ApkInstallDialog]. */
-@Composable
-fun UpdateDialog(update: AppUpdate, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    // Needs the switch, a verified-official asset URL and an official build (a different signer can't update us).
-    val inApp = remember(update) {
-        update.apkUrl != null && Settings(context).installUpdatesInApp && OfficialBuild.isOfficial(context)
-    }
-    ApkInstallDialog(
-        spec = ApkSpecs.TWINNDROID,
-        title = stringResource(R.string.update_title),
-        url = update.apkUrl,
-        onDone = { onDismiss() },
-        startOnShow = false,
-        confirmLabel = stringResource(R.string.update_now),
-        onConfirmWithoutInstall = if (inApp) null else ({ context.openUrl(UpdateChecker.LATEST_RELEASE_URL); onDismiss() }),
-        details = {
-            Text(
-                stringResource(R.string.update_versions, update.version, BuildConfig.VERSION_NAME),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.padding(top = 8.dp))
-            HorizontalDivider()
-            Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
-                Text(update.title, style = MaterialTheme.typography.titleSmall)
-                if (update.notes.isNotBlank()) {
-                    Spacer(Modifier.padding(top = 4.dp))
-                    Text(update.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        },
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

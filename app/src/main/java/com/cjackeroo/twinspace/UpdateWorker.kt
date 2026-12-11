@@ -16,22 +16,18 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.cjackeroo.twinspace.data.Settings
-import com.cjackeroo.twinspace.data.UpdateChecker
-import com.cjackeroo.twinspace.data.UpdateNotice
 import com.cjackeroo.twinspace.install.ShizukuInstaller
 import java.util.concurrent.TimeUnit
 
 /**
  * Every few hours: find clones whose original app was updated. With auto-update + Shizuku they are
  * rebuilt and reinstalled silently; otherwise a notification offers a one-tap update in the app.
- * It also pings once about a new TwinSpace version (see [UpdateNotice]).
  */
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val settings = Settings(ctx)
-        checkAppUpdate(ctx, settings)
 
         val outdated = CloneOperations.outdated(ctx)
         if (outdated.isEmpty()) return Result.success()
@@ -47,17 +43,8 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         return Result.success()
     }
 
-    private suspend fun checkAppUpdate(ctx: Context, settings: Settings) {
-        if (!settings.checkUpdates || settings.installUpdatesInApp) return
-        val latest = UpdateChecker.check(BuildConfig.VERSION_NAME)?.version
-        if (!UpdateNotice.shouldNotify(settings.checkUpdates, settings.installUpdatesInApp, latest, settings.notifiedUpdate)) return
-        // Only remembered once it's actually shown, so turning notifications on later still gets the ping
-        if (latest != null && notifyAppUpdate(ctx, latest)) settings.notifiedUpdate = latest
-    }
-
     companion object {
         private const val CHANNEL = "updates"
-        private const val APP_CHANNEL = "app_updates"
         private const val WORK = "clone-update-check"
 
         fun schedule(context: Context) {
@@ -70,9 +57,6 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             nm.createNotificationChannel(
                 NotificationChannel(CHANNEL, context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT),
             )
-            nm.createNotificationChannel(
-                NotificationChannel(APP_CHANNEL, context.getString(R.string.channel_app_updates), NotificationManager.IMPORTANCE_DEFAULT),
-            )
         }
 
         private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
@@ -80,20 +64,6 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-
-        /** Opening the app from it shows the usual update pop-up. False when notifications aren't allowed. */
-        private fun notifyAppUpdate(context: Context, version: String): Boolean {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
-            val n = NotificationCompat.Builder(context, APP_CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(context.getString(R.string.update_notice_title, version))
-                .setContentText(context.getString(R.string.update_notice_text))
-                .setContentIntent(openApp(context))
-                .setAutoCancel(true)
-                .build()
-            NotificationManagerCompat.from(context).notify(2, n)
-            return true
-        }
 
         private fun notify(context: Context, labels: List<String>) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return

@@ -31,6 +31,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -42,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,6 +95,8 @@ fun NewClonePage(vm: MainViewModel, active: Boolean = true) {
             }
         },
         onPick = { vm.newFromInstalled(it.packageName) },
+        batchEnabled = true,
+        onBatchCreate = { vm.createBatch(it) },
     )
 }
 
@@ -114,7 +119,7 @@ fun ExtractPage(vm: MainViewModel, active: Boolean = true) {
 @Composable
 fun IconBubble(icon: ImageVector) {
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+        Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer) }
 }
@@ -129,11 +134,15 @@ private fun AppListPage(
     hint: Hint,
     active: Boolean,
     onPick: (AppEntry) -> Unit,
+    batchEnabled: Boolean = false,
+    onBatchCreate: (List<String>) -> Unit = {},
 ) {
     ScreenHints(listOf(hint), active = active && !vm.peek)
     LaunchedEffect(Unit) { vm.loadApps() }
     var query by rememberSaveable { mutableStateOf("") }
     var showSystem by rememberSaveable { mutableStateOf(false) }
+    var batchMode by rememberSaveable { mutableStateOf(false) }
+    val selected = remember { mutableStateListOf<String>() }
     val apps = vm.apps
     val filtered = remember(apps, query, showSystem) {
         apps.orEmpty().filter { a ->
@@ -170,8 +179,20 @@ private fun AppListPage(
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(Modifier.padding(top = 8.dp)) {
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = showSystem, onClick = { showSystem = !showSystem }, label = { Text(stringResource(R.string.show_system_apps)) })
+                    if (batchEnabled) {
+                        FilterChip(selected = batchMode, onClick = {
+                            batchMode = !batchMode
+                            if (!batchMode) selected.clear()
+                        }, label = { Text(stringResource(R.string.batch_mode)) })
+                    }
+                }
+                if (batchMode && selected.isNotEmpty()) {
+                    Button(
+                        onClick = { onBatchCreate(selected.toList()); selected.clear(); batchMode = false },
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    ) { Text(stringResource(R.string.batch_create, selected.size)) }
                 }
             }
         }
@@ -190,10 +211,14 @@ private fun AppListPage(
                 shape = RoundedCornerShape(20.dp),
             ) {
                 Row(
-                    Modifier.fillMaxWidth().clickable { onPick(app) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clickable {
+                        if (batchMode) {
+                            if (app.packageName in selected) selected.remove(app.packageName) else selected.add(app.packageName)
+                        } else onPick(app)
+                    }.padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    app.icon?.let { Image(it, null, Modifier.size(44.dp)) } ?: Spacer(Modifier.size(44.dp))
+                    app.icon?.let { Image(it, null, Modifier.size(36.dp)) } ?: Spacer(Modifier.size(36.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(app.label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -205,7 +230,11 @@ private fun AppListPage(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Icon(trailing, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (batchMode) {
+                        Checkbox(checked = app.packageName in selected, onCheckedChange = null)
+                    } else {
+                        Icon(trailing, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }

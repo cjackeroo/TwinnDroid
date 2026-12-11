@@ -114,15 +114,6 @@ fun TwinnRoot(vm: MainViewModel, playIntro: Boolean = false, introMs: Int = 0, o
         )
     }
 
-    vm.appUpdate?.let { update ->
-        // Wait while a Get Lab dialog is up; once ours has opened its own gate entry must not hide it.
-        var opened by remember(update) { mutableStateOf(false) }
-        // The update stays in vm.appUpdate meanwhile, so it appears once the permission question is answered.
-        if (introFinished && !vm.notificationsPending && (opened || !ApkInstallGate.active)) {
-            SideEffect { opened = true }
-            UpdateDialog(update) { vm.appUpdate = null }
-        }
-    }
 }
 
 @Composable

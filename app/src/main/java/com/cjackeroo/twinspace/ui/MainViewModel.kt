@@ -18,10 +18,7 @@ import androidx.lifecycle.viewModelScope
 import com.cjackeroo.twinspace.CloneOperations
 import com.cjackeroo.twinspace.BuildConfig
 import com.cjackeroo.twinspace.R
-import com.cjackeroo.twinspace.data.AppUpdate
 import com.cjackeroo.twinspace.data.CloneConfig
-import com.cjackeroo.twinspace.data.UpdateChecker
-import com.cjackeroo.twinspace.data.UpdateDownloader
 import com.cjackeroo.twinspace.data.CloneRepository
 import com.cjackeroo.twinspace.data.IconMode
 import com.cjackeroo.twinspace.data.Settings
@@ -142,7 +139,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** True from launch until the first-run notification question has been answered; the update dialog waits. */
     var notificationsPending by mutableStateOf(false)
     /** Set when GitHub has a newer TwinSpace release than this one. */
-    var appUpdate by mutableStateOf<AppUpdate?>(null)
     var message by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
         private set
@@ -163,9 +159,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         runCatching { Shizuku.addRequestPermissionResultListener(permissionListener) }
-        if (settings.checkUpdates) checkForAppUpdate()
         // A finished self-update kills the process before its dialog can clean up, so the old APK is removed here. No download runs at start.
-        viewModelScope.launch(Dispatchers.IO) { runCatching { UpdateDownloader.cleanup(ctx) } }
         viewModelScope.launch { repo.clones.collect { refreshClones() } }
     }
 
@@ -215,6 +209,59 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun newFromInstalled(packageName: String) = launchBusy {
         val source = withContext(Dispatchers.IO) { ApkSources.installed(ctx, packageName).also { it.tamper } }
         openEditor(newConfig(UUID.randomUUID().toString(), SourceKind.INSTALLED, source), source, isNew = true)
+    }
+
+    /** Build clones for several installed apps with default settings, one after another. */
+    private val batchQueue = mutableListOf<String>()
+    var batchTotal: Int by mutableStateOf(0)
+        private set
+    var batchDone: Int by mutableStateOf(0)
+        private set
+
+    fun createBatch(packageNames: List<String>) = launchBusy {
+        batchQueue.clear()
+        batchQueue.addAll(packageNames)
+        batchTotal = batchQueue.size
+        batchDone = 0
+        nextBatch()
+    }
+
+    private fun nextBatch() {
+        if (batchQueue.isEmpty()) {
+            batchTotal = 0
+            batchDone = 0
+            return
+        }
+        val pkg = batchQueue.removeAt(0)
+        val source = runCatching { ApkSources.installed(ctx, pkg) }.getOrNull()
+        if (source == null) {
+            message = ctx.getString(R.string.batch_skip, pkg)
+            batchDone++
+            nextBatch()
+            return
+        }
+        val config = newConfig(UUID.randomUUID().toString(), SourceKind.INSTALLED, source)
+        repo.upsert(config)
+        runBatchBuild(config)
+    }
+
+    private fun runBatchBuild(config: CloneConfig) {
+        build = BuildState(config.clonePackage, config.label, null, running = true, logs = listOf("Building ${config.label}…"), inSandbox = config.inSandbox)
+        viewModelScope.launch {
+            val result = runCatching { CloneOperations.buildAndInstall(ctx, config) { line ->
+                viewModelScope.launch(Dispatchers.Main) {
+                    build?.let { b -> build = b.copy(logs = b.logs + line) }
+                }
+            } }.getOrDefault(InstallResult(false, "build failed"))
+            batchDone++
+            refreshClones()
+            build = build?.copy(running = false, result = result, stage = if (result.success) 4 else build?.stage ?: 0)
+            // Let the result show briefly, then continue with the next app.
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(1200)
+                nextBatch()
+            }
+        }
     }
 
     fun newFromFile(uri: Uri) = launchBusy {
@@ -359,13 +406,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private var lastPreview: Pair<String, ImageBitmap?>? = null
     private fun editorPreviewFor(config: CloneConfig): ImageBitmap? = lastPreview?.takeIf { it.first == config.id }?.second
-
-    /** Asks GitHub for a newer release. [manual] reports "up to date" too, for the Settings button. */
-    fun checkForAppUpdate(manual: Boolean = false) = viewModelScope.launch {
-        val update = UpdateChecker.check(BuildConfig.VERSION_NAME)
-        appUpdate = update
-        if (manual && update == null) message = ctx.getString(R.string.update_none)
-    }
 
     /** Grants a special access to a clone through Shizuku, then refreshes the list. */
     fun grantAccess(item: CloneItem, access: SpecialAccess) = launchBusy {

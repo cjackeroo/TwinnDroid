@@ -16,21 +16,6 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("auto_update", false)
         set(v) = prefs.edit { putBoolean("auto_update", v) }
 
-    /** Look for a newer TwinSpace release on GitHub each time the app starts. */
-    var checkUpdates: Boolean
-        get() = prefs.getBoolean("check_updates", false)
-        set(v) = prefs.edit { putBoolean("check_updates", v) }
-
-    /** Download a new TwinSpace release inside the app and hand it to Android's installer. */
-    var installUpdatesInApp: Boolean
-        get() = prefs.getBoolean("install_updates_in_app", false)
-        set(v) = prefs.edit { putBoolean("install_updates_in_app", v) }
-
-    /** The newest TwinSpace version the background check has already pinged about. */
-    var notifiedUpdate: String?
-        get() = prefs.getString("notified_update", null)
-        set(v) = prefs.edit { putString("notified_update", v) }
-
     var askedNotifications: Boolean
         get() = prefs.getBoolean("asked_notifications", false)
         set(v) = prefs.edit { putBoolean("asked_notifications", v) }

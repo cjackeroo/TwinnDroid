@@ -10,7 +10,6 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Only used to check GitHub for a newer TwinSpace release (can be turned off in Settings) -->
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Auto-freeze watches for the screen locking from inside the sandbox -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

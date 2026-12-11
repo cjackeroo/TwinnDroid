@@ -646,4 +646,7 @@
         <item>Special access now shows correctly on Android 8 and 9.</item>
     </string-array>
     <string-array name="whats_new_removed"/>
+    <string name="batch_mode">批量选择</string>
+    <string name="batch_create">批量创建 (%1$d)</string>
+    <string name="batch_skip">跳过 %1$s：无法读取</string>
 </resources>

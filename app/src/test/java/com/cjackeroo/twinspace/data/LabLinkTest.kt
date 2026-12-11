@@ -37,10 +37,7 @@ class LabLinkTest {
     }
 
     @Test fun getActionTable() {
-        for (inApp in listOf(false, true)) for (official in listOf(false, true)) {
-            assertEquals(LabGet.OPEN, LabLink.getAction(installed = true, inAppOn = inApp, official = official))
-            val expected = if (inApp && official) LabGet.INSTALL_IN_APP else LabGet.OPEN_RELEASE_PAGE
-            assertEquals(expected, LabLink.getAction(installed = false, inAppOn = inApp, official = official))
-        }
+        assertEquals(LabGet.OPEN, LabLink.getAction(installed = true))
+        assertEquals(LabGet.OPEN_RELEASE_PAGE, LabLink.getAction(installed = false))
     }
 }

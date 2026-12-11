@@ -82,8 +82,6 @@ fun SettingsScreen(vm: MainViewModel) {
     var tick by remember { mutableIntStateOf(0) }
     var useShizuku by remember { mutableStateOf(vm.settings.useShizuku) }
     var autoUpdate by remember { mutableStateOf(vm.settings.autoUpdate) }
-    var checkUpdates by remember { mutableStateOf(vm.settings.checkUpdates) }
-    var installInApp by remember { mutableStateOf(vm.settings.installUpdatesInApp) }
     val spaces: SpacesViewModel = viewModel()
     // Spaces a restored backup listed, kept until the user recreates them or says no.
     var spacePlans by remember { mutableStateOf<List<SpacePlan>>(emptyList()) }
@@ -223,14 +221,6 @@ fun SettingsScreen(vm: MainViewModel) {
                 ToggleRow(stringResource(R.string.auto_update), stringResource(R.string.auto_update_desc), autoUpdate, enabled = granted || autoUpdate) {
                     autoUpdate = it; vm.settings.autoUpdate = it
                 }
-                ToggleRow(stringResource(R.string.check_app_updates), stringResource(R.string.check_app_updates_desc), checkUpdates) {
-                    checkUpdates = it; vm.settings.checkUpdates = it
-                }
-                ToggleRow(stringResource(R.string.update_in_app), stringResource(R.string.update_in_app_desc), installInApp && official, enabled = official) {
-                    installInApp = it; vm.settings.installUpdatesInApp = it
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { vm.checkForAppUpdate(manual = true) }) { Text(stringResource(R.string.check_now)) }
             }
 
             SettingsCard(stringResource(R.string.signing_key)) {

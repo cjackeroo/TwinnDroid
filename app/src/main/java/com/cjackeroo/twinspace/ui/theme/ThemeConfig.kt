@@ -95,8 +95,8 @@ object ThemePresets {
     val all = listOf(
         ThemePreset(
             "twinn", "TwinSpace",
-            dark = Palette(0xFFB9A3FF, 0xFF2EE6B6, 0xFFFFB0CB, 0xFF0F0D1A, 0xFF1C1830, 0xFF1E1450, 0xFF7C4DFF),
-            light = Palette(0xFF5B30E0, 0xFF006B54, 0xFFB4245E, 0xFFFCF8FF, 0xFFF0EBF8, 0xFF1E1450, 0xFF7C4DFF),
+            dark = Palette(0xFF8FB4FF, 0xFF2EE6B6, 0xFFFFB0CB, 0xFF0F0D1A, 0xFF1C1830, 0xFF1E1450, 0xFF4A6FFF),
+            light = Palette(0xFF3559E0, 0xFF006B54, 0xFFB4245E, 0xFFFCF8FF, 0xFFF0EBF8, 0xFF1E1450, 0xFF4A6FFF),
             icon = "Twinn",
         ),
         ThemePreset(

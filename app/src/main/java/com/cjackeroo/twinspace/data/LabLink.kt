@@ -7,7 +7,7 @@ import android.net.Uri
 import com.cjackeroo.twinspace.install.ShellArgs
 
 /** What the Get Lab button does right now. */
-enum class LabGet { OPEN, INSTALL_IN_APP, OPEN_RELEASE_PAGE }
+enum class LabGet { OPEN, OPEN_RELEASE_PAGE }
 
 /**
  * The one-way link to TwinSpace Lab, a separate companion app that runs apps which refuse to be cloned.
@@ -17,6 +17,7 @@ enum class LabGet { OPEN, INSTALL_IN_APP, OPEN_RELEASE_PAGE }
  */
 object LabLink {
     const val PACKAGE = "com.cjackeroo.twinspace.lab"
+    const val RELEASES_URL = "https://github.com/cjackeroo/TwinSpace/releases"
     const val ACTION_ADD = "com.cjackeroo.twinspace.lab.action.ADD_APP"
     const val EXTRA_PACKAGE = "com.cjackeroo.twinspace.lab.extra.PACKAGE"
 
@@ -39,15 +40,10 @@ object LabLink {
     fun installed(context: Context): Boolean =
         runCatching { context.packageManager.getPackageInfo(PACKAGE, 0) }.isSuccess
 
-    /** Pure rule: open Lab if it's there, install it here only with the switch on and an official build, else the release page. */
-    fun getAction(installed: Boolean, inAppOn: Boolean, official: Boolean): LabGet = when {
-        installed -> LabGet.OPEN
-        inAppOn && official -> LabGet.INSTALL_IN_APP
-        else -> LabGet.OPEN_RELEASE_PAGE
-    }
+    /** Pure rule: open Lab if it's there, otherwise the release page. No in-app download in the offline build. */
+    fun getAction(installed: Boolean): LabGet = if (installed) LabGet.OPEN else LabGet.OPEN_RELEASE_PAGE
 
-    fun getAction(context: Context): LabGet =
-        getAction(installed(context), Settings(context).installUpdatesInApp, OfficialBuild.isOfficial(context))
+    fun getAction(context: Context): LabGet = getAction(installed(context))
 
     /** Intent that asks Lab to add [packageName]. Aimed at Lab's package only. */
     fun addIntent(packageName: String): Intent {
@@ -61,7 +57,7 @@ object LabLink {
      */
     fun open(context: Context, packageName: String?) {
         if (!installed(context)) {
-            launch(context, Intent(Intent.ACTION_VIEW, Uri.parse(UpdateChecker.RELEASES_URL)))
+            launch(context, Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL)))
             return
         }
         val valid = checked(packageName)
@@ -69,7 +65,7 @@ object LabLink {
         // No package, or Lab is too old to handle the action: open it normally.
         val launcher = context.packageManager.getLaunchIntentForPackage(PACKAGE)
         if (launcher != null) launch(context, launcher)
-        else launch(context, Intent(Intent.ACTION_VIEW, Uri.parse(UpdateChecker.RELEASES_URL)))
+        else launch(context, Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL)))
     }
 
     private fun launch(context: Context, intent: Intent): Boolean {
