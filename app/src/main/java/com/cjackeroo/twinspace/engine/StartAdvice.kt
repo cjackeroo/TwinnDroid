@@ -3,8 +3,8 @@ package com.cjackeroo.twinspace.engine
 import com.cjackeroo.twinspace.data.IssueFields
 
 /** Which suggestion buttons the "Why won't it start?" sheet shows. */
-data class StartSuggestions(val space: Boolean, val sandbox: Boolean, val lab: Boolean, val report: Boolean) {
-    val any: Boolean get() = space || sandbox || lab || report
+data class StartSuggestions(val space: Boolean, val sandbox: Boolean, val lab: Boolean) {
+    val any: Boolean get() = space || sandbox || lab
 }
 
 /** The pure decisions behind the "Why won't it start?" sheet, kept apart from the UI so they can be tested. */
@@ -18,8 +18,8 @@ object StartAdvice {
      * tamper scan is all there is, so every way out is offered.
      */
     fun suggestions(cause: CrashCause?, canTrySpace: Boolean): StartSuggestions =
-        if (cause == CrashCause.STARTED_FINE) StartSuggestions(false, false, false, false)
-        else StartSuggestions(space = canTrySpace, sandbox = true, lab = true, report = true)
+        if (cause == CrashCause.STARTED_FINE) StartSuggestions(false, false, false)
+        else StartSuggestions(space = canTrySpace, sandbox = true, lab = true)
 
     /** The plain-English cause used in a report. The form is read on GitHub, so it isn't translated. */
     fun causeText(cause: CrashCause): String = when (cause) {

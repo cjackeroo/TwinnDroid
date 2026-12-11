@@ -90,8 +90,6 @@ import com.cjackeroo.twinspace.ui.hints.HintCatalog
 import com.cjackeroo.twinspace.ui.hints.HintIds
 import com.cjackeroo.twinspace.ui.hints.ScreenHints
 import com.cjackeroo.twinspace.ui.hints.hintTarget
-import com.cjackeroo.twinspace.data.IssueFields
-import com.cjackeroo.twinspace.data.IssueKind
 import com.cjackeroo.twinspace.data.SourceKind
 import com.cjackeroo.twinspace.engine.TamperRisk
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -117,23 +115,6 @@ fun EditorScreen(vm: MainViewModel) {
     var pickingSpace by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { spaces.loadLimit() }
     val lab = rememberLabAccess()
-    var reporting by rememberSaveable { mutableStateOf(false) }
-    if (reporting) {
-        val tamper = state.tamper
-        ReportSheet(
-            ReportStart(
-                IssueKind.APP_COMPAT,
-                buildMap {
-                    put(IssueFields.APP_NAME, c.sourceLabel)
-                    put(IssueFields.PACKAGE, c.sourcePackage)
-                    state.sourceVersion?.let { put(IssueFields.APP_VERSION, it) }
-                    put(IssueFields.TAMPER, tamper.product?.let { "${tamper.risk.name}: $it" } ?: tamper.risk.name)
-                },
-            ),
-            onDismiss = { reporting = false },
-        )
-    }
-
     if (pickingSpace) {
         SpacePickerDialog(
             spaces.spaces,
@@ -240,8 +221,6 @@ fun EditorScreen(vm: MainViewModel) {
                             OutlinedButton(onClick = { lab.onClick(c.sourcePackage) }) {
                                 Text(stringResource(if (lab.installed) R.string.lab_open_app else R.string.lab_get))
                             }
-                            Spacer(Modifier.height(4.dp))
-                            TextButton(onClick = { reporting = true }) { Text(stringResource(R.string.report_this_app)) }
                         }
                     }
                 }

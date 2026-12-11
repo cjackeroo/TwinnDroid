@@ -20,7 +20,7 @@ class StartAdviceTest {
     @Test fun crashOffersEverythingAllowed() {
         val s = StartAdvice.suggestions(CrashCause.ANTI_TAMPER, canTrySpace = false)
         assertFalse(s.space)
-        assertTrue(s.sandbox && s.lab && s.report)
+        assertTrue(s.sandbox && s.lab)
         assertTrue(StartAdvice.suggestions(null, true).space)
     }
 

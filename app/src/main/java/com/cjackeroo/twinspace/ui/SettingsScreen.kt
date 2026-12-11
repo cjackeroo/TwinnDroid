@@ -47,7 +47,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -261,19 +260,16 @@ fun SettingsScreen(vm: MainViewModel) {
                 }
             }
 
-            var reporting by remember { mutableStateOf(false) }
             SettingsCard(stringResource(R.string.help_feedback), Modifier.hintTarget(HintIds.SETTINGS_HELP)) {
                 Text(stringResource(R.string.help_feedback_desc), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(12.dp))
                 ButtonRow {
-                    OutlinedButton(onClick = { reporting = true }) { Text(stringResource(R.string.report_title)) }
                     OutlinedButton(onClick = {
                         HintPrefs(context).apply { reset(); decided = true; enabled = true }
                         Toast.makeText(context, R.string.hints_back_on, Toast.LENGTH_SHORT).show()
                     }) { Text(stringResource(R.string.hints_show_again)) }
                 }
             }
-            if (reporting) ReportSheet(ReportStart(), onDismiss = { reporting = false })
 
             // TwinSpace Lab is a separate app on purpose: apps in it share its identity, so it must never be TwinSpace itself.
             SettingsCard(stringResource(R.string.lab_title)) {
@@ -320,19 +316,6 @@ fun SettingsScreen(vm: MainViewModel) {
                     )
                 }
                 WhatsNewSection(whatsNewOpen)
-                Spacer(Modifier.height(8.dp))
-                ButtonRow {
-                    OutlinedButton(onClick = { context.openUrl(CREATOR_GITHUB) }) {
-                        Icon(painterResource(R.drawable.ic_github), null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("cjackeroo")
-                    }
-                    OutlinedButton(onClick = { context.openUrl(CREATOR_KOFI) }) {
-                        Icon(Icons.Rounded.LocalCafe, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Ko-fi")
-                    }
-                }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.license_notice),

@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cjackeroo.twinspace.R
-import com.cjackeroo.twinspace.data.IssueKind
 import com.cjackeroo.twinspace.engine.CrashCause
 import com.cjackeroo.twinspace.engine.StartAdvice
 import com.cjackeroo.twinspace.engine.TamperRisk
@@ -61,7 +60,6 @@ fun StartCheckSheet(vm: MainViewModel, check: StartCheck) {
     val spaces: SpacesViewModel = viewModel()
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showLog by rememberSaveable { mutableStateOf(false) }
-    var reporting by remember { mutableStateOf(false) }
     var pickingSpace by remember { mutableStateOf(false) }
     val lab = rememberLabAccess()
     // Asks the phone again once Shizuku was granted from the sheet (the check re-runs and leaves needsShizuku)
@@ -75,22 +73,6 @@ fun StartCheckSheet(vm: MainViewModel, check: StartCheck) {
     // Without a result (no Shizuku) the buttons only make sense once the scan says something is wrong.
     val showButtons = !check.noLauncher && suggestions.any && (result != null || (check.needsShizuku && tamper != null && tamper.risk != TamperRisk.NONE))
 
-    if (reporting) {
-        ReportSheet(
-            ReportStart(
-                IssueKind.APP_COMPAT,
-                StartAdvice.reportPrefill(
-                    sourceLabel = check.sourceLabel,
-                    sourcePackage = check.sourcePackage,
-                    sourceVersion = check.sourceVersion,
-                    cause = cause,
-                    evidence = result?.evidence,
-                    tamper = tamper?.let { t -> t.product?.let { "${t.risk.name}: $it" } ?: t.risk.name },
-                ),
-            ),
-            onDismiss = { reporting = false },
-        )
-    }
     if (pickingSpace) {
         SpacePickerDialog(
             spaces.spaces,
@@ -125,7 +107,6 @@ fun StartCheckSheet(vm: MainViewModel, check: StartCheck) {
 
             if (check.noLauncher) {
                 Text(stringResource(R.string.start_no_launcher), style = MaterialTheme.typography.bodyLarge)
-                OutlinedButton(onClick = { reporting = true }) { Text(stringResource(R.string.report_this_app)) }
             }
 
             if (check.error != null) {
@@ -203,9 +184,6 @@ fun StartCheckSheet(vm: MainViewModel, check: StartCheck) {
                         OutlinedButton(onClick = { lab.onClick(check.sourcePackage) }) {
                             Text(stringResource(if (lab.installed) R.string.lab_open_app else R.string.lab_get))
                         }
-                    }
-                    if (suggestions.report) {
-                        OutlinedButton(onClick = { reporting = true }) { Text(stringResource(R.string.report_this_app)) }
                     }
                 }
             }
